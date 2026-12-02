@@ -3,3 +3,6 @@ bin/
 obj/
 *.user
 *.suo
+
+ROADMAP.md
+CLAUDE.md
