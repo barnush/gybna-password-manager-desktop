@@ -1,0 +1,24 @@
+﻿<Window x:Class="gybna_password_manager_desktop.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:gybna_password_manager_desktop"
+        mc:Ignorable="d"
+        Title="LoginWindow" Height="450" Width="800">
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
+                <GradientStop Color="Black"/>
+                <GradientStop Color="#FF1B1C58" Offset="1"/>
+            </LinearGradientBrush>
+        </Grid.Background>
+        <Label x:Name="app_title" Content="GYBNA Admin Panel" HorizontalAlignment="Center" Margin="0,10,0,0" VerticalAlignment="Top" FontWeight="Bold" FontSize="36" FontFamily="SimSun" Background="{x:Null}" Foreground="#FF00FFA7"/>
+        <TextBox x:Name="usernameBox" HorizontalAlignment="Center" Margin="0,114,0,0" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Width="200"/>
+        <Label x:Name="username_title" Content="Username:" HorizontalAlignment="Center" Margin="0,77,0,0" VerticalAlignment="Top" RenderTransformOrigin="0.447,0.618" FontFamily="SimSun" FontStyle="Italic" FontSize="24" Foreground="#FF00FFA7"/>
+        <Label x:Name="password_title" Content="Password:" HorizontalAlignment="Center" Margin="0,147,0,0" VerticalAlignment="Top" FontFamily="SimSun" FontSize="24" FontStyle="Italic" Foreground="#FF00FFA7"/>
+        <PasswordBox x:Name="passwordBox" HorizontalAlignment="Center" Margin="0,184,0,0" VerticalAlignment="Top" Width="200" Height="17"/>
+        <Button x:Name="loginButton" Content="Login" HorizontalAlignment="Center" Margin="0,232,0,0" VerticalAlignment="Top" Background="#FF00FFA7" Width="78" FontFamily="SimSun" FontWeight="Bold" FontSize="16"/>
+
+    </Grid>
+</Window>
