@@ -1,8 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Net.Sockets;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
+using Npgsql;
 
 namespace gybna_password_manager_desktop
 {
@@ -26,37 +30,48 @@ namespace gybna_password_manager_desktop
 
         private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
-            List<ActivityLog> latestLogs = await reader.LoadLatestAsync(100);
-            foreach (ActivityLog log in latestLogs)
-            {
-                logs.Add(log);
-            }
-
+            await UpdateLogsAsync();
             timer.Start();
         }
 
         private async void Timer_Tick(object sender, EventArgs e)
         {
             timer.Stop();
-
-            long lastId = 0;
-            if (logs.Count > 0)
-            {
-                lastId = logs[0].Id;
-            }
-
-            List<ActivityLog> newLogs = await reader.LoadNewerThanAsync(lastId);
-            foreach (ActivityLog log in newLogs)
-            {
-                logs.Insert(0, log);
-            }
-
-            while (logs.Count > maxRows)
-            {
-                logs.RemoveAt(logs.Count - 1);
-            }
-
+            await UpdateLogsAsync();
             timer.Start();
+        }
+
+        private async Task UpdateLogsAsync()
+        {
+            try
+            {
+                List<ActivityLog> newLogs;
+                if (logs.Count == 0)
+                {
+                    newLogs = await reader.LoadLatestAsync(100);
+                    newLogs.Reverse();
+                }
+                else
+                {
+                    newLogs = await reader.LoadNewerThanAsync(logs[0].Id);
+                }
+
+                foreach (ActivityLog log in newLogs)
+                {
+                    logs.Insert(0, log);
+                }
+
+                while (logs.Count > maxRows)
+                {
+                    logs.RemoveAt(logs.Count - 1);
+                }
+
+                lastUpdatedText.Text = "Last updated: " + DateTime.Now.ToString("HH:mm:ss");
+            }
+            catch (Exception exception) when (exception is NpgsqlException || exception is SocketException || exception is TimeoutException)
+            {
+                Debug.WriteLine(exception.Message);
+            }
         }
     }
 }
