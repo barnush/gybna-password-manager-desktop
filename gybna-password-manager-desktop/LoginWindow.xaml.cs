@@ -76,6 +76,7 @@ namespace gybna_password_manager_desktop
             builder.Database = ConfigurationManager.AppSettings["DatabaseName"];
             builder.Username = usernameBox.Text;
             builder.Password = passwordBox.Password;
+            builder.SslMode = SslMode.Require;
             return builder.ConnectionString;
         }
     }

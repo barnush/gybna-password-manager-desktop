@@ -12,5 +12,10 @@ namespace gybna_password_manager_desktop
         public string IpAddress { get; set; }
         public string UserAgent { get; set; }
         public DateTime CreatedAt { get; set; }
+
+        public bool IsWarning
+        {
+            get { return Event == "login_failed" || Event == "login_locked"; }
+        }
     }
 }
