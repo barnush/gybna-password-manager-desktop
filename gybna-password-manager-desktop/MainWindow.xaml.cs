@@ -1,10 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Net.Sockets;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Threading;
 using Npgsql;
 
@@ -17,12 +20,16 @@ namespace gybna_password_manager_desktop
         private readonly ActivityLogReader reader;
         private readonly ObservableCollection<ActivityLog> logs = new ObservableCollection<ActivityLog>();
         private readonly DispatcherTimer timer = new DispatcherTimer();
+        private readonly ICollectionView logsView;
 
         public MainWindow(string connectionString)
         {
             InitializeComponent();
             reader = new ActivityLogReader(connectionString);
             logList.ItemsSource = logs;
+            logsView = CollectionViewSource.GetDefaultView(logs);
+            logsView.Filter = LogMatchesSearch;
+            searchBox.TextChanged += SearchBox_TextChanged;
             timer.Interval = TimeSpan.FromSeconds(3);
             timer.Tick += Timer_Tick;
             Loaded += MainWindow_Loaded;
@@ -39,6 +46,25 @@ namespace gybna_password_manager_desktop
             timer.Stop();
             await UpdateLogsAsync();
             timer.Start();
+        }
+
+        private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            logsView.Refresh();
+        }
+
+        private bool LogMatchesSearch(object item)
+        {
+            string search = searchBox.Text.Trim().ToLower();
+            if (search == "")
+            {
+                return true;
+            }
+
+            ActivityLog log = (ActivityLog)item;
+            return (log.UserEmail != null && log.UserEmail.ToLower().Contains(search))
+                || (log.UserName != null && log.UserName.ToLower().Contains(search))
+                || (log.IpAddress != null && log.IpAddress.ToLower().Contains(search));
         }
 
         private async Task UpdateLogsAsync()
